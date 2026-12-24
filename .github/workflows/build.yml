@@ -12,11 +12,12 @@ on:
       - README.md
   pull_request:
   workflow_dispatch:
-    ci-full:
-      description: "Run Full CI Build"
-      required: false
-      type: boolean
-      default: false
+    inputs:
+      ci-full:
+        description: "Run Full CI Build"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
@@ -47,18 +48,18 @@ jobs:
   initialize:
     runs-on: ubuntu-22.04
     outputs:
-      COMMIT_MESSAGE: ${{ steps.initialize.outputs.COMMIT_MSG }}
+      COMMIT_MESSAGE: ${{ steps.initialize.outputs.COMMIT_MESSAGE }}
       FULL_BUILD: ${{ steps.initialize.outputs.FULL_BUILD || steps.initialize.outputs.FULL_BUILD || steps.initialize.outputs.FULL_BUILD }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # for pull_request so we can do HEAD^2
           fetch-depth: 2
 
       - name: Initialize variables
-        uses: actions-ext/general/initialize-variables@v1
+        uses: actions-ext/general/initialize-variables@4690b3dec89dd980aa5143108d187eac36ed412c
         id: initialize
         with:
           full: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.ci-full }}
@@ -82,7 +83,7 @@ jobs:
       matrix:
         os:
           - ubuntu-22.04
-          - macos-12
+          - macos-15-intel
         python-version:
           - '3.9'
       fail-fast: false
@@ -91,17 +92,17 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
 
       - name: Setup Python
-        uses: actions-ext/python/setup@v1
+        uses: actions-ext/python/setup@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
       - name: Setup C++
-        uses: actions-ext/cpp/setup@v1
+        uses: actions-ext/cpp/setup@af7848575f1ffbc73c596660554886c97580b4ad
 
       - name: Install dependencies
         run: make develop-macos
@@ -127,7 +128,7 @@ jobs:
         run: make dist-wheel
 
       - name: Upload test results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
         with:
           check_name: Test Results
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -135,7 +136,7 @@ jobs:
         if: ${{ runner.os == 'Linux' }}
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
 
   ##########################################################################################################################
   ##########################################################################################################################
@@ -167,17 +168,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run cibuildwheel
-        uses: actions-ext/python/run-cibuildwheel@v1
+        uses: actions-ext/python/run-cibuildwheel@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
       - name: Upload wheels
-        uses: actions-ext/python/upload-dist@v1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          kind: 'wheel'
+          name: cibuildwheel
+          path: dist/*.whl
 
   ##########################################################################################################################
   ##########################################################################################################################
@@ -215,10 +217,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions-ext/python/setup@v1
+        uses: actions-ext/python/setup@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
@@ -237,14 +239,13 @@ jobs:
         run: make develop-py
 
       - name: Run cibuildwheel
-        uses: actions-ext/python/run-cibuildwheel@v1
+        uses: actions-ext/python/run-cibuildwheel@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
       - name: Upload wheels
-        uses: actions-ext/python/upload-dist@v1
+        uses: actions-ext/python/upload-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
-          version: ${{ matrix.python-version }}
           kind: 'wheel'
 
   ##########################################################################################################################
@@ -273,10 +274,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions-ext/python/setup@v1
+        uses: actions-ext/python/setup@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
@@ -298,7 +299,7 @@ jobs:
         run: make dist-sdist
 
       - name: Upload sdist
-        uses: actions-ext/python/upload-dist@v1
+        uses: actions-ext/python/upload-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           kind: "sdist"
 
@@ -328,10 +329,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions-ext/python/setup@v1
+        uses: actions-ext/python/setup@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
@@ -380,10 +381,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions-ext/python/setup@v1
+        uses: actions-ext/python/setup@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
@@ -402,7 +403,7 @@ jobs:
         run: make develop-py
 
       - name: Download wheels
-        uses: actions-ext/python/download-dist@v1
+        uses: actions-ext/python/download-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
           kind: "wheel"
@@ -411,7 +412,7 @@ jobs:
         run: make tests-ci
 
       - name: Upload test results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
         with:
           check_name: Test Results
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -419,7 +420,7 @@ jobs:
         if: ${{ runner.os == 'Linux' }}
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
 
   ##########################################################################################################################
   ##########################################################################################################################
@@ -457,10 +458,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions-ext/python/setup@v1
+        uses: actions-ext/python/setup@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           version: ${{ matrix.python-version }}
 
@@ -479,7 +480,7 @@ jobs:
         run: make develop-py
 
       - name: Download wheels
-        uses: actions-ext/python/download-dist@v1
+        uses: actions-ext/python/download-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
         with:
           kind: "sdist"
 
@@ -487,7 +488,7 @@ jobs:
         run: make tests-ci
 
       - name: Upload test results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2.26.0
         with:
           check_name: Test Results
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -495,7 +496,7 @@ jobs:
         if: ${{ runner.os == 'Linux' }}
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
 
 
   ##########################################################################################################################
