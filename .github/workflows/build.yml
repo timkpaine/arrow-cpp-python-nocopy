@@ -403,7 +403,7 @@ jobs:
         run: make develop-py
 
       - name: Download wheels
-        uses: actions-ext/python/download-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
+        uses: actions-ext/python/download-dist@bf990e4d74d241214e633019febd122150d7d679
         with:
           version: ${{ matrix.python-version }}
           kind: "wheel"
@@ -480,7 +480,7 @@ jobs:
         run: make develop-py
 
       - name: Download wheels
-        uses: actions-ext/python/download-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
+        uses: actions-ext/python/download-dist@bf990e4d74d241214e633019febd122150d7d679
         with:
           kind: "sdist"
 
