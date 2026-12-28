@@ -244,7 +244,7 @@ jobs:
           version: ${{ matrix.python-version }}
 
       - name: Upload wheels
-        uses: actions-ext/python/upload-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
+        uses: actions-ext/python/upload-dist@bf990e4d74d241214e633019febd122150d7d679
         with:
           kind: 'wheel'
 
@@ -299,7 +299,7 @@ jobs:
         run: make dist-sdist
 
       - name: Upload sdist
-        uses: actions-ext/python/upload-dist@fb98dab1f2c7df3a66fa52c2bdf5525ec28b2c4e
+        uses: actions-ext/python/upload-dist@bf990e4d74d241214e633019febd122150d7d679
         with:
           kind: "sdist"
 
