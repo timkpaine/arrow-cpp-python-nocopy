@@ -25,8 +25,6 @@ concurrency:
 
 permissions:
   contents: read
-  checks: write
-  pull-requests: write
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
 #~~~~~~~~~ Build Matrix ~~~~~~~~~#
@@ -78,6 +76,10 @@ jobs:
   #~~~~~~~~~~~~~~~~~~~~~~~~~#
   #~~~~~~~~~~~~~~~~~~~~~~~~~#
   build_and_test:
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     needs: [initialize]
     strategy:
       matrix:
@@ -359,6 +361,10 @@ jobs:
   #~~~~~~~~~~~~~~~~~~~~~~~~~#
   #~~~~~~~~~~~~~~~~~~~~~~~~~#
   test_wheel:
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     needs: [initialize, build_cibuildwheel, build_wheel]
     strategy:
       matrix:
@@ -436,6 +442,10 @@ jobs:
   #~~~~~~~~~~~~~~~~~~~~~~~~~#
   #~~~~~~~~~~~~~~~~~~~~~~~~~#
   test_sdist:
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     needs: [initialize, build_sdist]
     strategy:
       matrix:
